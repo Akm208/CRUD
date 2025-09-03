@@ -1,11 +1,34 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import NoteForm from './components/NoteForm'
 import NoteList from './components/NoteList';
 
 const App=() => {
-const [notes,setNotes]=useState([]);
+
+  // Agar localStorage mein invalid JSON string hogi, to JSON.parse error throw karega aur app crash ho sakta hai.
+//   const [notes,setNotes]=useState(()=>{
+//   const notes=JSON.parse(localStorage.getItem('notes'));
+//   return notes || [];
+// });
+
+// With Error handling 
+// const [notes, setNotes] = useState(() => {
+//   try {
+//     const storedNotes = localStorage.getItem("notes");
+//     return storedNotes ? JSON.parse(storedNotes) : [];
+//   } catch (error) {
+//     console.error("Error parsing notes from localStorage", error);
+//     return [];
+//   }
+// });
+const [notes,setNotes]=useState(()=>{
+  const notes=localStorage.getItem("notes");
+  return notes?JSON.parse(notes):[];
+});
+useEffect(()=>{
+localStorage.setItem("notes",JSON.stringify(notes))
+},[notes])
 const deleteNote=(id)=>{
   const confirmDelete=window.confirm("Are you sure you want to delete this note");
   if(confirmDelete){
@@ -26,3 +49,4 @@ const deleteNote=(id)=>{
 }
 
 export default App
+
